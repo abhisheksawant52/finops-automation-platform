@@ -1,0 +1,35 @@
+{{- if .Values.ingestion.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}-daily-ingestion
+  labels:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/component: ingestion
+spec:
+  schedule: {{ .Values.ingestion.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: ingest
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["python", "-m", "finops.ingestion_job"]
+              env:
+                - name: FINOPS_ENV
+                  value: {{ .Values.config.env | quote }}
+                - name: FINOPS_AWS_REGION
+                  value: {{ .Values.config.awsRegion | quote }}
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}
+{{- end }}

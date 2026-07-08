@@ -1,0 +1,12 @@
+apiVersion: v2
+name: finops-automation-platform
+description: FinOps platform - cost ingestion, analytics, rightsizing, and budgets
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - finops
+  - cost-optimization
+  - aws
+maintainers:
+  - name: Abhishek Sawant

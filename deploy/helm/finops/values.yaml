@@ -1,0 +1,31 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/abhisheksawant52/finops-automation-platform
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+config:
+  env: production
+  awsRegion: us-east-1
+  logLevel: INFO
+  currency: USD
+  budgetAlertThresholdPct: 90
+  rightsizingCpuTarget: 40
+
+ingestion:
+  # Daily cost ingestion CronJob schedule (UTC).
+  schedule: "0 3 * * *"
+  enabled: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

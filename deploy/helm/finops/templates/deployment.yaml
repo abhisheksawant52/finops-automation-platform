@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-api
+  labels:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/component: api
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Chart.Name }}
+      app.kubernetes.io/component: api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Chart.Name }}
+        app.kubernetes.io/component: api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: api
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: FINOPS_ENV
+              value: {{ .Values.config.env | quote }}
+            - name: FINOPS_AWS_REGION
+              value: {{ .Values.config.awsRegion | quote }}
+            - name: FINOPS_LOG_LEVEL
+              value: {{ .Values.config.logLevel | quote }}
+            - name: FINOPS_CURRENCY
+              value: {{ .Values.config.currency | quote }}
+            - name: FINOPS_BUDGET_ALERT_THRESHOLD_PCT
+              value: {{ .Values.config.budgetAlertThresholdPct | quote }}
+            - name: FINOPS_RIGHTSIZING_CPU_TARGET
+              value: {{ .Values.config.rightsizingCpuTarget | quote }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
